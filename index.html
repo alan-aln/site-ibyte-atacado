@@ -154,13 +154,16 @@
   .notify p { font-size: clamp(18px, 2.4vw, 33px); letter-spacing: -.03em; margin: 28px 0 32px; position: relative; z-index: 1; }
   .btn-blue { position: relative; z-index: 1; width: min(347px, 90%); height: 62px; border-radius: 124px; background: var(--blue); border: .5px solid #fff; color: #fff; font-size: 28px; font-weight: 600; letter-spacing: -.03em; }
 
-  /* Produtos flutuando (usa "translate" para não brigar com o "transform: rotate" do .e) */
+  /* Produtos flutuando (usa "translate" para não brigar com o "transform: rotate" do .e).
+     Cada um é posicionado a partir do CENTRO da seção (50% ± distância em px), medido num desktop de 1920px.
+     Assim, em telas menores a distância até o texto se mantém e eles saem pela lateral em vez de ficar atrás dele.
+     Para afastar mais um produto, aumente o número em px (ex.: 768px -> 900px). */
   .float { position: absolute; z-index: 0; pointer-events: none; animation: drift 7s ease-in-out infinite; }
-  .float.a { left: 10%; top: 20px; width: 260px; animation-duration: 7s; }
-  .float.b { right: 15%; top: 0; width: 230px; animation-duration: 9s; animation-delay: -2s; }
-  .float.c { left: -40px; bottom: 15%; width: 200px; animation-duration: 8s; animation-delay: -4s; }
-  .float.d { right: 7%; bottom: 8%; width: 400px; animation-duration: 10s; animation-delay: -1s; }
-  .float.e { left: 180px; bottom: -60px; width: 550px; transform: rotate(5.7deg); filter: blur(4px); animation-duration: 11s; animation-delay: -5s; }
+  .float.a { left: calc(50% - 768px); top: 20px; width: 260px; animation-duration: 7s; }
+  .float.b { left: calc(50% + 442px); top: 0; width: 230px; animation-duration: 9s; animation-delay: -2s; }
+  .float.c { left: calc(50% - 1000px); bottom: 15%; width: 200px; animation-duration: 8s; animation-delay: -4s; }
+  .float.d { left: calc(50% + 426px); bottom: 8%; width: 400px; animation-duration: 10s; animation-delay: -1s; }
+  .float.e { left: calc(50% - 780px); bottom: -60px; width: 550px; transform: rotate(5.7deg); filter: blur(4px); animation-duration: 11s; animation-delay: -5s; }
   @keyframes drift {
     0%, 100% { translate: 0 0; }
     25%      { translate: 8px -10px; }
