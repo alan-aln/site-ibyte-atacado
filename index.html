@@ -19,9 +19,16 @@
     --max: 1200px;
     --radius: 10px;
     --font: "Sora", system-ui, sans-serif;
-    --hover-scale: 1.06; /* quanto os botões crescem no hover */
+    --hover-scale: 1.06;
     --ease: cubic-bezier(.22, 1, .36, 1);
-    --content: 1260px; /* largura das seções que não ocupam a tela toda */
+    --content: 1260px;
+    /* ---- Estilo ÚNICO de todos os botões (mude aqui e muda em todos) ---- */
+    --btn-bg: rgba(217,217,217,.5);        /* vidro cinza desfocado (sem vermelho) */
+    --btn-bg-light: rgba(71,71,72,.78);       /* mesmo vidro, mais escuro, p/ fundos claros */
+    --btn-radius: 6px;                    /* retângulo levemente arredondado (igual ao botão vermelho "Revenda ou empresa?") */
+    --btn-shadow: 0 8px 20px rgba(0,0,0,.30);     /* sombra atrás do botão */
+    --btn-blur: 6px;
+    --section-gap: 64px;                      /* espaço padrão entre as seções */
   }
   * { box-sizing: border-box; margin: 0; }
   body { font-family: var(--font); color: var(--ink); background: #fff; overflow-x: hidden; }
@@ -31,63 +38,92 @@
   .wrap { max-width: var(--max); margin-inline: auto; padding-inline: 24px; }
   h1, h2, h3 { font-weight: 600; letter-spacing: -.03em; line-height: .85; }
 
-  /* ---------- Efeito de hover em todos os botões ---------- */
-  button, .btn-glass, .pill, .account {
-    transition: transform .2s ease, background-color .2s ease;
-  }
+  /* ---------- Hover em todos os botões ---------- */
+  button, .btn-glass, .pill, .account { transition: transform .2s ease, background-color .2s ease; }
   button:hover, .btn-glass:hover, .pill:hover, .account:hover { transform: scale(var(--hover-scale)); }
   button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-  /* ---------- Animação ao rolar a página ----------
-     Qualquer elemento com data-reveal aparece suavemente quando entra na tela.
-     Opcional: style="--d:.15s" para atrasar a entrada. */
-  .js [data-reveal] {
-    opacity: 0;
-    transform: translateY(36px);
-    transition: opacity .9s var(--ease) var(--d, 0s), transform .9s var(--ease) var(--d, 0s);
+  /* ---------- PADRÃO DE BOTÃO: retângulo levemente arredondado, texto branco, com sombra ---------- */
+  .btn, .btn-b2b, .btn-glass, .btn-blue, .pill {
+    background: var(--btn-bg);
+    color: #fff;
+    border: .5px solid rgba(255,255,255,.55);
+    border-radius: var(--btn-radius);
+    box-shadow: var(--btn-shadow);
+    -webkit-backdrop-filter: blur(var(--btn-blur));
+            backdrop-filter: blur(var(--btn-blur));
+    font-weight: 600; letter-spacing: -.03em;
   }
+  .btn { height: 36px; padding: 0 16px; font-size: 13px; }
+  .btn.white { background: #fff; color: var(--ink); border-color: rgba(0,0,0,.06); -webkit-backdrop-filter: none; backdrop-filter: none; } /* botão branco (cards claros) */
+
+  /* Botão "Revenda ou empresa?" (topo): vermelho sólido */
+  .btn-b2b { background: var(--red); border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+  /* Botão "Inscreva-se": azul sólido */
+  .btn-blue { background: var(--blue); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+  /* ---------- Animação ao rolar ---------- */
+  .js [data-reveal] { opacity: 0; transform: translateY(36px); transition: opacity .9s var(--ease) var(--d, 0s), transform .9s var(--ease) var(--d, 0s); }
   .js [data-reveal].in { opacity: 1; transform: none; }
 
-  /* ---------- Header (largo, com margens menores) ---------- */
+  /* ---------- Header ---------- */
   .header { position: sticky; top: 0; z-index: 20; background: rgba(244,244,244,.95); backdrop-filter: blur(6px); }
   .header .wrap { max-width: 1680px; padding-inline: clamp(20px, 3vw, 48px); display: flex; align-items: center; gap: 32px; height: 80px; }
   .logo { flex: none; }
   .logo img { height: 48px; width: auto; }
 
-  /* Menu com submenus */
+  /* Menu: abre só com o mouse em cima (hover) */
   .nav { display: flex; gap: 34px; flex-shrink: 0; }
-  .dropdown { position: relative; }
+  .dropdown { position: relative; flex: none; }
+  .nav .dropdown { flex: initial; }
   .nav-btn { background: none; color: var(--ink); display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; padding: 6px 0; }
   .nav-btn::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
-  .dropdown.open .nav-btn::after { transform: rotate(225deg) translateY(-2px); }
-  .menu { position: absolute; top: calc(100% + 12px); left: 0; min-width: 220px; background: #fff; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.14); padding: 8px; display: none; z-index: 30; }
+  .dropdown:hover .nav-btn::after, .dropdown.open .nav-btn::after { transform: rotate(225deg) translateY(-2px); }
+  .menu { position: absolute; top: calc(100% + 12px); left: 0; min-width: 220px; background: #fff; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.14); padding: 8px; z-index: 30;
+    opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
+  .menu::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; } /* ponte: o menu não fecha ao descer o mouse */
   .menu.right { left: auto; right: 0; }
-  .dropdown.open .menu { display: block; }
+  .dropdown:hover .menu, .dropdown:has(:focus-visible) .menu, .dropdown.open .menu { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
   .menu a { display: block; padding: 11px 14px; border-radius: 6px; font-size: 13.5px; font-weight: 600; letter-spacing: -.03em; }
   .menu a:hover { background: var(--card); color: var(--red); }
 
-  /* Busca clicável */
+  /* Menu da conta (Entrar) */
+  .account-menu { min-width: 230px; }
+
+  /* Mini carrinho */
+  .cart-menu { width: 320px; padding: 16px; }
+  .cart-empty { text-align: center; padding: 8px 4px; }
+  .cart-empty strong { display: block; font-size: 15px; letter-spacing: -.03em; color: var(--ink); margin-bottom: 8px; }
+  .cart-empty p { font-size: 12.5px; line-height: 1.4; color: #777; font-weight: 400; }
+  .cart-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; }
+  .cart-item { display: flex; align-items: center; gap: 12px; }
+  .cart-item img { width: 52px; height: 52px; flex: none; object-fit: contain; background: var(--card); border-radius: 6px; }
+  .cart-item span { font-size: 12.5px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
+
   .search { margin-left: auto; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border-radius: 4px; height: 40px; flex: 0 1 250px; min-width: 150px; padding: 0 14px; cursor: text; }
   .search .hint { position: absolute; left: 14px; font-size: 10.5px; font-weight: 600; color: #bbb; line-height: 1.1; pointer-events: none; }
   .search input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font: 600 13px var(--font); color: var(--ink); outline: none; }
   .search:focus-within { box-shadow: 0 0 0 2px var(--blue); }
   .search:focus-within .hint, .search input:not(:placeholder-shown) ~ .hint { display: none; }
 
-  .btn-b2b { background: var(--red); color: #fff; border-radius: 4px; height: 40px; padding: 0 20px; font-size: 12.5px; font-weight: 600; letter-spacing: -.03em; line-height: .8; text-align: left; white-space: nowrap; }
+  .btn-b2b { height: 40px; padding: 0 20px; font-size: 12.5px; line-height: .8; text-align: left; white-space: nowrap; }
   .account { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; flex: none; }
   .cart { position: relative; display: grid; place-items: center; flex: none; }
   .cart b { position: absolute; top: -6px; right: -6px; background: var(--red); color: #fff; font-size: 7px; width: 11px; height: 11px; border-radius: 2px; display: grid; place-items: center; }
 
   /* ---------- Hero ---------- */
   .hero { position: relative; }
-  .hero > img { width: 100%; aspect-ratio: 1200 / 559; object-fit: cover; }
+  .hero-slides { display: grid; }
+  .hero-slide { grid-area: 1 / 1; width: 100%; aspect-ratio: 1200 / 480; object-fit: cover; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; }
+  .hero-slide.on { opacity: 1; visibility: visible; transition-delay: 0s; }
   .arrow { position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border-radius: 50%; background: var(--glass); color: #fff; font-size: 18px; }
   .arrow.prev { left: 24px; } .arrow.next { right: 24px; }
   .dots { display: flex; gap: 8px; justify-content: center; padding: 16px 0; }
-  .dots i { width: 39px; height: 8px; border-radius: 16px; background: var(--glass); }
+  .dots i { width: 39px; height: 8px; border-radius: 16px; background: var(--glass); cursor: pointer; transition: background .3s; }
   .dots i.on { background: var(--red); }
 
-  /* ---------- Destaques (carrossel que expande) ---------- */
+  /* ---------- Destaques ---------- */
   .highlights { display: flex; gap: 16px; max-width: var(--content); margin: 56px auto 0; padding-inline: 24px; }
   .tile { position: relative; flex: 161 1 0; min-width: 0; height: clamp(300px, 38vw, 480px); overflow: hidden; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); transition: flex-grow .6s cubic-bezier(.4,0,.2,1); }
   .tile.is-active { flex-grow: 447; }
@@ -95,7 +131,7 @@
   .tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(0,0,0,.45)); pointer-events: none; }
   .tile .label { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 32px; color: #fff; font-size: clamp(22px, 2.6vw, 34px); line-height: .86; opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; pointer-events: none; }
   .tile.is-active .label { opacity: 1; transform: none; transition-delay: .25s; }
-  .tile .pill { position: absolute; z-index: 1; left: 12px; right: 14px; bottom: 24px; height: 28px; display: grid; place-items: center; background: var(--glass); border: .2px solid #fff; backdrop-filter: blur(1px); color: #fff; border-radius: 46px; font-size: 14px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; transition: opacity .25s, transform .2s; }
+  .tile .pill { position: absolute; z-index: 1; left: 12px; right: 14px; bottom: 24px; height: 28px; display: grid; place-items: center; font-size: 14px; white-space: nowrap; transition: opacity .25s, transform .2s; }
   .tile.is-active .pill { opacity: 0; pointer-events: none; }
 
   .hl-controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; max-width: var(--content); margin: 0 auto; padding: 16px 24px 0; }
@@ -103,75 +139,127 @@
   .hl-dots i { width: 33px; height: 7px; border-radius: 16px; background: var(--glass); transition: background .3s; }
   .hl-dots i.on { background: var(--red); }
   .hl-arrows { grid-column: 3; justify-self: end; display: flex; gap: 18px; }
-  .hl-arrows button { width: 33px; height: 33px; border-radius: 50%; background: var(--glass); color: #fff; font-size: 18px; }
-  .hl-arrows button.next { background: var(--red); }
+  .hl-arrows button, .launch-nav button { width: 33px; height: 33px; border-radius: 50%; background: var(--glass); color: #fff; font-size: 18px; }
+  .hl-arrows button.next, .launch-nav button.next { background: var(--red); }
 
-  /* ---------- Banner festas ---------- */
-  .banner { position: relative; margin-top: 40px; min-height: 800px; display: grid; place-items: start center; text-align: center; color: #fff; padding-top: 28px; overflow: hidden; }
-  .banner > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
-  /* Sombra no topo: dá leitura ao texto. Ajuste .45 (força) e 40% (altura) */
-  .banner::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 40%; z-index: 0; background: linear-gradient(to bottom, rgba(0,0,0,.45), transparent); pointer-events: none; }
-  .banner h2 { position: relative; z-index: 1; font-size: clamp(32px, 5vw, 54px); }
-  .btn-glass { position: absolute; z-index: 1; bottom: 36px; left: 50%; translate: -50% 0; width: min(347px, 80%); height: 62px; border-radius: 124px; background: var(--glass); border: .5px solid #fff; backdrop-filter: blur(2px); color: #fff; font-size: 28px; font-weight: 600; letter-spacing: -.03em; display: grid; place-items: center; }
+  /* ---------- Ofertas do dia ---------- */
+  /* .offers é o "container" de referência: 100cqw = largura exata da barra vermelha */
+  .offers { max-width: var(--content); margin: var(--section-gap) auto 0; padding-inline: 24px; container-type: inline-size; }
+  .offers-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: var(--red); color: #fff; border-radius: 8px; padding: 16px 26px;
+    animation: bar-pulse 2.8s ease-out infinite; }                    /* pulso bem leve para chamar atenção */
+  @keyframes bar-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(236,7,31,.30); }
+    70%, 100% { box-shadow: 0 0 0 10px rgba(236,7,31,0); }
+  }
+  .offers-title { display: flex; align-items: center; gap: 16px; font-size: clamp(22px, 3vw, 36px); font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+  .timer-icon { width: clamp(34px, 4vw, 48px); height: auto; flex: none; }
+  .timer-icon use, .timer-icon .hand { color: inherit; }
+  .hand { transform-origin: 20px 23px; }
+  .offers-bar .hand { animation: sweep 6s linear infinite; }          /* ponteiro do cronômetro girando */
+  .offers-bar .timer-icon { animation: tick 1s steps(1) infinite; }   /* leve "pulso" a cada segundo */
+  @keyframes sweep { to { transform: rotate(360deg); } }
+  @keyframes tick { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+  .countdown { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: clamp(14px, 1.8vw, 22px); letter-spacing: -.03em; }
+  .countdown b { background: #fff; color: var(--ink); border-radius: 6px; min-width: 2.2em; padding: .35em .3em; text-align: center; font-size: 1.3em; font-variant-numeric: tabular-nums; }
+  .countdown i { font-style: normal; font-size: 1.4em; }
 
-  /* ---------- Banner fechamento ---------- */
-  .banner-fechamento { position: relative; margin-top: 40px; min-height: 525px; display: grid; place-items: start center; text-align: center; color: #fff; padding-top: 28px; overflow: hidden; }
-  .banner-fechamento > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+  /* Ofertas: o card da esquerda encosta na borda esquerda da barra e o da direita na borda direita.
+     --step = (largura da barra - largura do card) / 2  → alinhamento exato com as extremidades.
+     --deal-ratio controla a altura do card (maior número = card mais baixo). */
+ .deal-stage { position: relative; overflow-x: clip; margin-top: 28px;
+  margin-inline: -40px;   /* área de corte 40px maior de cada lado; os cards continuam alinhados com a barra */
+  --w: clamp(220px, 30cqw, 380px); --step: calc((100cqw - var(--w)) / 2); --grow: 1.1; --deal-ratio: 1.38;
+  height: calc(var(--w) / var(--deal-ratio) * var(--grow) + 44px); }
 
-  /* ---------- Lançamentos (o card do meio é sempre o destaque) ---------- */
-  .launch { text-align: center; padding: 64px 24px 0; }
-  .launch h2 { color: var(--red); font-size: clamp(32px, 4vw, 45px); line-height: 1.1; }
-  .launch p { font-size: clamp(20px, 2.8vw, 33px); font-weight: 400; letter-spacing: -.03em; margin-top: 10px; }
-
-  .stage { position: relative; max-width: var(--content); margin: 48px auto 0;
-    --w: clamp(130px, 27vw, 340px);      /* largura do card normal */
-    --step: calc(var(--w) * 1.16);       /* distância entre os cards */
-    --grow: 1.14;                        /* quanto o card do meio é maior */
-    height: calc(var(--w) * 1.192 * var(--grow) + 24px); }
-  .product { --pos: 0; --scale: 1;
-    position: absolute; left: 50%; top: 50%; width: var(--w); aspect-ratio: 250 / 298;
+  /* posicionamento compartilhado: cards do carrossel (o do meio é sempre o maior) */
+  .product, .deal { --pos: 0; --scale: 1;
+    position: absolute; left: 50%; top: 50%; width: var(--w);
     transform: translate(-50%, -50%) translateX(calc(var(--pos) * var(--step))) scale(var(--scale));
     transition: transform .6s cubic-bezier(.4,0,.2,1), opacity .4s, box-shadow .4s;
-    overflow: hidden; border-radius: 8px; background: var(--card); border: .8px solid var(--line);
-    display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 3.5%; color: #fff; cursor: pointer; }
-  .product[data-pos="0"] { --scale: var(--grow); z-index: 2; box-shadow: 0 18px 40px rgba(0,0,0,.22); cursor: default; }
-  .product[data-hidden] { opacity: 0; pointer-events: none; }
+    overflow: hidden; border-radius: 8px; background: var(--card); border: .8px solid var(--line); cursor: pointer; }
+  .product[data-pos="0"], .deal[data-pos="0"] { --scale: var(--grow); z-index: 2; box-shadow: 0 18px 40px rgba(0,0,0,.22); cursor: default; }
+  /* Hover nos cards de oferta: expande um pouco */
+.deal { --hover-grow: 1.05; }
+
+.deal:hover {
+  --scale: var(--hover-grow);          /* cards laterais: 1 → 1.05 */
+  z-index: 3;
+  box-shadow: 0 14px 32px rgba(0,0,0,.18);
+}
+.deal[data-pos="0"]:hover {
+  --scale: calc(var(--grow) * var(--hover-grow));   /* card do meio: 1.1 → ~1.155 */
+  box-shadow: 0 22px 48px rgba(0,0,0,.28);
+}
+.deal[data-hidden]:hover { --scale: 1; box-shadow: none; }  /* cards escondidos não reagem */
+  .product[data-hidden], .deal[data-hidden] { opacity: 0; pointer-events: none; }
+
+  .deal { aspect-ratio: var(--deal-ratio); container-type: inline-size; display: flex; flex-direction: column; color: var(--ink); }
+  .deal-off { background: var(--red); color: #fff; text-align: center; font-weight: 600; font-size: 7cqw; padding: 2.4cqw 0; letter-spacing: -.03em; line-height: 1.1; }
+  .deal-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 42% 1fr; gap: 4cqw; padding: 4cqw 5cqw 5cqw 0; align-items: center; }
+  .deal-img { width: 100%; height: 100%; max-height: 100%; object-fit: contain; object-position: left center; align-self: center; }
+  .deal-info { display: flex; flex-direction: column; justify-content: center; align-self: stretch; height: 100%; min-width: 0; gap: 1.4cqw; }
+  .deal-name { font-size: 3.4cqw; line-height: 1.3; margin-bottom: 2.4cqw; }
+  .old { font-size: 3.2cqw; text-decoration: line-through; text-decoration-color: var(--red); }
+  .price { font-size: 7.4cqw; font-weight: 600; letter-spacing: -.04em; line-height: 1.1; }
+  .inst { font-size: 3.3cqw; font-weight: 600; }
+  .deal-info .btn { width: 100%; height: 9cqw; padding: 0; font-size: 3.6cqw; margin-top: 3cqw; flex-shrink: 0; }
+
+  /* ---------- Banner festas ---------- */
+  .banner { position: relative; margin-top: 32px; min-height: 800px; overflow: hidden; }
+  .banner > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+  .btn-glass { position: absolute; z-index: 1; bottom: 36px; left: 50%; translate: -50% 0; width: min(347px, 80%); height: 62px; font-size: 28px; display: grid; place-items: center; }
+
+  .banner-fechamento { position: relative; margin-top: 0; min-height: 525px; display: grid; place-items: start center; text-align: center; color: #fff; padding-top: 28px; overflow: hidden; }
+  .banner-fechamento > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+
+  /* ---------- Lançamentos ---------- */
+  .launch { text-align: center; padding: var(--section-gap) 24px 0; }
+  /* TÍTULOS PADRÃO da página (todas as seções usam estas 2 classes) */
+  .title { color: var(--red); font-size: clamp(32px, 4vw, 50px); line-height: 1.05; }
+  .subtitle { font-size: clamp(18px, 2.4vw, 30px); font-weight: 400; letter-spacing: -.03em; line-height: 1.2; margin-top: 10px; }
+
+  .stage { position: relative; max-width: var(--content); margin: 48px auto 0;
+    --w: clamp(130px, 27vw, 340px); --step: calc(var(--w) * 1.16); --grow: 1.14;
+    height: calc(var(--w) * 1.192 * var(--grow) + 24px); }
+  .product { aspect-ratio: 250 / 298; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 3.5%; color: #fff; }
   .product > img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .5s ease; }
-  .product .img-alt { opacity: 0; }                 /* 2ª imagem: aparece no hover */
+  .product .img-alt { opacity: 0; }
   .product:hover .img-alt { opacity: 1; }
-  /* Sombra na parte de baixo: garante leitura do nome e do botão com qualquer foto (ajuste os .9 / .65 / .25 para mais ou menos escuro) */
   .product::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(0,0,0,.6) 0%, rgba(0,0,0,.45) 30%, rgba(0,0,0,.25) 55%, transparent 75%); pointer-events: none; }
   .product > * { position: relative; z-index: 2; }
   .product h3 { font-size: clamp(14px, calc(var(--w) * .096), 30px); line-height: 1; margin-bottom: 5%; text-align: center; pointer-events: none; }
-  .product .buy { background: #fff; color: var(--ink); width: 56%; min-width: 80px; height: clamp(25px, calc(var(--w) * .1), 36px); border-radius: 3px; font-size: clamp(8.6px, calc(var(--w) * .04), 13px); font-weight: 600; letter-spacing: -.03em; }
+  .product .buy { width: 56%; min-width: 80px; height: clamp(25px, calc(var(--w) * .1), 36px); padding: 0; font-size: clamp(8.6px, calc(var(--w) * .04), 13px); }
   .launch-nav { display: flex; justify-content: flex-end; gap: 18px; max-width: var(--content); margin: 20px auto 0; padding-inline: 24px; }
-  .launch-nav button { width: 33px; height: 33px; border-radius: 50%; background: var(--glass); color: #fff; font-size: 18px; }
-  .launch-nav button.next { background: var(--red); }
+
+  /* ---------- Mais vendidos (carrossel por clique) ---------- */
+  .best { max-width: var(--content); margin: var(--section-gap) auto 0; padding-inline: 24px; --per: 4; --gap: 20px; }
+  .best-view { overflow: hidden; padding: 4px 4px 28px; margin: 20px -4px -12px; }
+  .best-track { display: flex; gap: var(--gap); transition: transform .6s cubic-bezier(.4,0,.2,1); }
+  .best-card { flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)); min-width: 0; background: var(--card); border-radius: 8px; padding: 12px; border: .8px solid var(--line); }
+  .best-img { background: #fff; border-radius: 6px; aspect-ratio: 1.17; overflow: hidden; }
+  .best-img img { width: 100%; height: 100%; object-fit: contain; }
+  .best-name { font-size: 14px; line-height: 1.25; margin: 22px 0 18px; min-height: 35px; }
+  .best-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+  .best-row .old { font-size: 12px; }
+  .best-row .price { font-size: clamp(20px, 2.2vw, 28px); }
+  .best-row .inst { font-size: 12px; }
+  .best-row .btn { flex: none; }
 
   /* ---------- Notificação ---------- */
   .notify { position: relative; text-align: center; padding: 180px 24px 160px; overflow: hidden; }
-  .notify h2 { color: var(--red); font-size: clamp(34px, 5vw, 58px); line-height: .87; position: relative; z-index: 1; }
+  .notify h2 { position: relative; z-index: 1; }
   .notify p { font-size: clamp(18px, 2.4vw, 33px); letter-spacing: -.03em; margin: 28px 0 32px; position: relative; z-index: 1; }
-  .btn-blue { position: relative; z-index: 1; width: min(347px, 90%); height: 62px; border-radius: 124px; background: var(--blue); border: .5px solid #fff; color: #fff; font-size: 28px; font-weight: 600; letter-spacing: -.03em; }
+  .btn-blue { position: relative; z-index: 1; width: min(347px, 90%); height: 62px; font-size: 28px; }
 
-  /* Produtos flutuando (usa "translate" para não brigar com o "transform: rotate" do .e).
-     Cada um é posicionado a partir do CENTRO da seção (50% ± distância em px), medido num desktop de 1920px.
-     Assim, em telas menores a distância até o texto se mantém e eles saem pela lateral em vez de ficar atrás dele.
-     Para afastar mais um produto, aumente o número em px (ex.: 768px -> 900px). */
   .float { position: absolute; z-index: 0; pointer-events: none; animation: drift 7s ease-in-out infinite; }
   .float.a { left: calc(50% - 768px); top: 20px; width: 260px; animation-duration: 7s; }
-  .float.b { left: calc(50% + 442px); top: 0; width: 230px; animation-duration: 9s; animation-delay: -2s; }
+  .float.b { left: calc(50% + 490px); top: 10px; width: 230px; animation-duration: 9s; animation-delay: -2s; }
   .float.c { left: calc(50% - 1000px); bottom: 15%; width: 200px; animation-duration: 8s; animation-delay: -4s; }
   .float.d { left: calc(50% + 426px); bottom: 8%; width: 400px; animation-duration: 10s; animation-delay: -1s; }
   .float.e { left: calc(50% - 780px); bottom: -60px; width: 550px; transform: rotate(5.7deg); filter: blur(4px); animation-duration: 11s; animation-delay: -5s; }
-  @keyframes drift {
-    0%, 100% { translate: 0 0; }
-    25%      { translate: 8px -10px; }
-    50%      { translate: -6px 6px; }
-    75%      { translate: 10px 8px; }
-  }
+  @keyframes drift { 0%, 100% { translate: 0 0; } 25% { translate: 8px -10px; } 50% { translate: -6px 6px; } 75% { translate: 10px 8px; } }
 
-  /* ---------- Marcas (carrossel infinito) ---------- */
+  /* ---------- Marcas ---------- */
   .brands { max-width: var(--content); margin: 48px auto 0; padding-bottom: 64px; overflow: hidden;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
             mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
@@ -181,7 +269,7 @@
   .brand img { max-height: 70px; width: auto; object-fit: contain; }
   @keyframes scroll-brands { to { transform: translateX(-50%); } }
 
-  /* ---------- Reels do Instagram ---------- */
+  /* ---------- Reels ---------- */
   .reels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; max-width: var(--content); margin: 48px auto 0; padding-inline: 24px; }
   .reel { position: relative; display: block; aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; background: #222; }
   .reel img, .reel video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; transition: transform .6s var(--ease); }
@@ -192,7 +280,6 @@
   .reel:hover .play { transform: scale(1.14); }
   .caption { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,.45); backdrop-filter: blur(4px); color: #fff; font-size: 13px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
 
-  /* Pop-up com o player do Instagram. margin:auto centraliza (o reset "* {margin:0}" anulava isso) */
   .reel-modal { margin: auto; padding: 0; border: 0; border-radius: 18px; overflow: hidden; width: min(420px, 92vw); height: min(88vh, 780px); background: #fff; }
   .reel-modal[open] { display: flex; flex-direction: column; }
   .reel-modal::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }
@@ -201,23 +288,17 @@
   .reel-close { position: absolute; top: 10px; right: 10px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--ink); font-size: 22px; line-height: 1; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
 
   @media (prefers-reduced-motion: reduce) {
-    .float, .brands-track { animation: none; }
-    .tile, .tile .label, .product, .reel img, .reel video { transition: none; }
+    .float, .brands-track, .offers-bar, .offers-bar .hand, .offers-bar .timer-icon { animation: none; }
+    .tile, .tile .label, .product, .deal, .best-track, .reel img, .reel video, .hero-slide { transition: none; }
     .js [data-reveal] { opacity: 1; transform: none; transition: none; }
   }
 
   /* ---------- Responsivo ---------- */
   @media (max-width: 1500px) {
-    .header .wrap { gap: 22px; }
-    .nav { gap: 24px; }
-    .nav-btn { font-size: 13.5px; }
-    .search { flex-basis: 210px; }
+    .header .wrap { gap: 22px; } .nav { gap: 24px; } .nav-btn { font-size: 13.5px; } .search { flex-basis: 210px; }
   }
   @media (max-width: 1240px) {
-    .header .wrap { gap: 14px; }
-    .nav { gap: 16px; }
-    .nav-btn { font-size: 12.5px; }
-    .search { flex-basis: 150px; min-width: 130px; }
+    .header .wrap { gap: 14px; } .nav { gap: 16px; } .nav-btn { font-size: 12.5px; } .search { flex-basis: 150px; min-width: 130px; }
   }
   @media (max-width: 900px) {
     .nav, .search { display: none; }
@@ -228,92 +309,141 @@
     .tile .pill { font-size: 10px; left: 6px; right: 6px; }
     .float { opacity: .35; }
     .reels { grid-template-columns: repeat(2, 1fr); gap: 12px; padding-inline: 12px; }
+    .best { --per: 2; --gap: 12px; }
+    .offers-bar { padding: 14px 16px; }
+    /* celular: card do meio grande e os vizinhos aparecendo nas laterais */
+    .deal-stage { --w: 64cqw; --step: calc(var(--w) * 1.04); }
+    .cart-menu { width: min(320px, 86vw); }
   }
 </style>
 </head>
 <body>
+<!--
+=====================================================================
+ 🖼️  GUIA DE IMAGENS — coloque todos os arquivos na MESMA PASTA deste HTML
+ e use exatamente estes nomes (ou troque o nome no código).
+ Dica: procure por 🖼️ neste arquivo para achar cada lugar.
+---------------------------------------------------------------------
+ CABEÇALHO     logo-atacado.png (altura 48px) · icon-search.svg · icon-person.svg · icon-cart.svg
+ HERO          hero-saldao-zera-tudo.png ........ proporção 1200:480 (ex.: 2400x960)
+               (para mais banners, copie a linha <img class="hero-slide"> — os traços e as setas se ajustam sozinhos)
+ DESTAQUES     destaque-entrega.png · destaque-parcelamento.png · destaque-desconto.png
+               (preenchem o card inteiro; ex.: 900x1200)
+ OFERTAS DIA   oferta-1.png · oferta-2.png · oferta-3.png ... PNG sem fundo (ex.: 800x800)
+               → lista OFFERS no <script>, no fim do arquivo
+ BANNER FESTAS banner-festas.png ................ largura total (ex.: 1920x800)
+ LANÇAMENTOS   produto-cadeira.png · produto-tablet.png · produto-projetor.png
+               produto-cadeira-hover.png · produto-tablet-hover.png · produto-projetor-hover.png
+               (proporção 250:298; ex.: 1000x1192. Os "-hover" aparecem ao passar o mouse)
+ MAIS VENDIDOS maisvendido-1.png ... maisvendido-6.png ... proporção 1,17:1 (ex.: 1170x1000)
+               → lista BEST no <script>, no fim do arquivo
+ NOTIFICAÇÃO   flutuante-fone.png · flutuante-caixa-som.png · flutuante-garrafa.png
+               flutuante-placa-mae.png · flutuante-projetor.png ... PNG sem fundo
+ REELS         reel-1.jpg ... reel-4.jpg ........ vertical 9:16 (ex.: 1080x1920)
+ MARCAS        marca-asus.png · marca-hp.png · marca-apc.png · marca-epson.png · marca-philco.png
+               (logo sem fundo; aparecem nos 2 grupos do carrossel)
+ FECHAMENTO    fechamento.png ................... largura total (ex.: 1920x525)
+=====================================================================
+-->
+
+<!-- Ícone de cronômetro reutilizado (ofertas do dia) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-timer" viewBox="0 0 40 40">
+    <circle cx="20" cy="23" r="14" fill="none" stroke="currentColor" stroke-width="3.2"/>
+    <rect x="15.5" y="1.5" width="9" height="4" rx="1.5" fill="currentColor"/>
+    <path d="M20 5.5V9M32 10l3-3" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>
+  </symbol>
+</svg>
 
 <header class="header">
   <div class="wrap">
-    <a class="logo" href="#"><img src="logo-atacado.png" alt="Byte Atacado"></a>
+    <a class="logo" href="#"><!-- 🖼️ IMAGEM: logo-atacado.png --><img src="logo-atacado.png" alt="Byte Atacado"></a>
 
-    <!-- Menu: troque "Opção 1..5" pelos nomes e links que quiser -->
+    <!-- Menu: abre ao passar o mouse. Troque "Opção 1..5" pelos nomes e links -->
     <nav class="nav" aria-label="Categorias">
       <div class="dropdown" data-dropdown>
-        <button class="nav-btn" aria-expanded="false">Get</button>
-        <div class="menu">
-          <a href="#">Opção 1</a><a href="#">Opção 2</a><a href="#">Opção 3</a><a href="#">Opção 4</a><a href="#">Opção 5</a>
-        </div>
+        <button class="nav-btn" aria-haspopup="true">Get</button>
+        <div class="menu"><a href="#">Opção 1</a><a href="#">Opção 2</a><a href="#">Opção 3</a><a href="#">Opção 4</a><a href="#">Opção 5</a></div>
       </div>
       <div class="dropdown" data-dropdown>
-        <button class="nav-btn" aria-expanded="false">Informática</button>
-        <div class="menu">
-          <a href="#">Opção 1</a><a href="#">Opção 2</a><a href="#">Opção 3</a><a href="#">Opção 4</a><a href="#">Opção 5</a>
-        </div>
+        <button class="nav-btn" aria-haspopup="true">Informática</button>
+        <div class="menu"><a href="#">Opção 1</a><a href="#">Opção 2</a><a href="#">Opção 3</a><a href="#">Opção 4</a><a href="#">Opção 5</a></div>
       </div>
       <div class="dropdown" data-dropdown>
-        <button class="nav-btn" aria-expanded="false">Automação e Segurança</button>
-        <div class="menu">
-          <a href="#">Opção 1</a><a href="#">Opção 2</a><a href="#">Opção 3</a><a href="#">Opção 4</a><a href="#">Opção 5</a>
-        </div>
+        <button class="nav-btn" aria-haspopup="true">Automação e Segurança</button>
+        <div class="menu"><a href="#">Opção 1</a><a href="#">Opção 2</a><a href="#">Opção 3</a><a href="#">Opção 4</a><a href="#">Opção 5</a></div>
       </div>
       <div class="dropdown" data-dropdown>
-        <button class="nav-btn" aria-expanded="false">Escritório</button>
-        <div class="menu">
-          <a href="#">Opção 1</a><a href="#">Opção 2</a><a href="#">Opção 3</a><a href="#">Opção 4</a><a href="#">Opção 5</a>
-        </div>
+        <button class="nav-btn" aria-haspopup="true">Escritório</button>
+        <div class="menu"><a href="#">Opção 1</a><a href="#">Opção 2</a><a href="#">Opção 3</a><a href="#">Opção 4</a><a href="#">Opção 5</a></div>
       </div>
       <div class="dropdown" data-dropdown>
-        <button class="nav-btn" aria-expanded="false">Lifestyle</button>
-        <div class="menu">
-          <a href="#">Opção 1</a><a href="#">Opção 2</a><a href="#">Opção 3</a><a href="#">Opção 4</a><a href="#">Opção 5</a>
-        </div>
+        <button class="nav-btn" aria-haspopup="true">Lifestyle</button>
+        <div class="menu"><a href="#">Opção 1</a><a href="#">Opção 2</a><a href="#">Opção 3</a><a href="#">Opção 4</a><a href="#">Opção 5</a></div>
       </div>
     </nav>
 
-    <!-- Busca: ao clicar, o texto some e dá para digitar -->
     <label class="search">
       <input type="search" placeholder=" " aria-label="Buscar produto">
-      <span class="hint">Você procura<br>por qual produto?</span>
-      <img src="icon-search.svg" alt="" width="13" height="13">
+      <span class="hint">Você procura por qual produto?</span>
+      <!-- 🖼️ IMAGEM: icon-search.svg --><img src="icon-search.svg" alt="" width="13" height="13">
     </label>
 
     <div class="dropdown" data-dropdown>
-      <button class="btn-b2b" aria-expanded="false">Revenda<br>ou empresa?</button>
+      <button class="btn-b2b" aria-haspopup="true">Revenda<br>ou empresa?</button>
       <div class="menu right">
         <a href="#">Sou revendedor</a>
         <a href="#">Para minha empresa</a>
       </div>
     </div>
 
-    <a class="account" href="#"><img src="icon-person.svg" alt="" width="27" height="27">Entrar</a>
-    <a class="cart" href="#" aria-label="Carrinho"><img src="icon-cart.svg" alt="" width="25" height="25"><b>0</b></a>
+    <!-- Entrar: ao passar o mouse mostra as opções da conta. Troque os "#" pelos links -->
+    <div class="dropdown" data-dropdown>
+      <a class="account" href="#" aria-haspopup="true"><!-- 🖼️ IMAGEM: icon-person.svg --><img src="icon-person.svg" alt="" width="27" height="27">Entrar</a>
+      <div class="menu right account-menu">
+        <a href="#">Entrar na sua conta</a>
+        <a href="#">Inscreva-se</a>
+        <a href="#">Acompanhe seu pedido</a>
+        <a href="#">Atendimento</a>
+        <a href="#">Meu cadastro</a>
+        <a href="#">Meus favoritos</a>
+      </div>
+    </div>
+
+    <!-- Carrinho: ao passar o mouse mostra a mensagem de vazio ou a lista (foto + nome) -->
+    <div class="dropdown" data-dropdown>
+      <a class="cart" href="#" aria-label="Carrinho" aria-haspopup="true"><!-- 🖼️ IMAGEM: icon-cart.svg --><img src="icon-cart.svg" alt="" width="25" height="25"><b id="cart-count">0</b></a>
+      <div class="menu right cart-menu" id="cart-menu"></div>
+    </div>
   </div>
 </header>
 
 <main>
-  <!-- Hero -->
+  <!-- Hero: cada <img class="hero-slide"> é um banner. Os traços abaixo e as setas são criados automaticamente.
+       Para adicionar outro banner, copie a linha da imagem (a primeira já vem com class "on"; as outras, sem). -->
   <section class="hero" aria-label="Destaques">
-    <img src="hero-saldao-zera-tudo.png" alt="Saldão zera tudo: abasteça seu estoque com seminovos e lucre mais">
+    <div class="hero-slides">
+      <!-- 🖼️ IMAGEM: hero-saldao-zera-tudo.png --><img class="hero-slide on" src="hero-saldao-zera-tudo.png" alt="Saldão zera tudo: abasteça seu estoque com seminovos e lucre mais">
+    </div>
     <button class="arrow prev" aria-label="Anterior">&#8249;</button>
     <button class="arrow next" aria-label="Próximo">&#8250;</button>
   </section>
-  <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="dots" id="hero-dots" aria-hidden="true"></div>
 
-  <!-- Destaques: o card ativo expande. Pequeno = botão curto (.pill). Expandido = texto grande (.label) -->
+  <!-- Destaques -->
   <section class="highlights" aria-label="Condições" data-reveal>
     <a class="tile is-active" href="#">
-      <img src="destaque-entrega.png" alt="">
+      <!-- 🖼️ IMAGEM: destaque-entrega.png --><img src="destaque-entrega.png" alt="">
       <h3 class="label">Pronta entrega<br>para todo Brasil</h3>
       <span class="pill">Entrega</span>
     </a>
     <a class="tile" href="#">
-      <img src="destaque-parcelamento.png" alt="">
+      <!-- 🖼️ IMAGEM: destaque-parcelamento.png --><img src="destaque-parcelamento.png" alt="">
       <h3 class="label">Parcelamento no boleto<br>e no cartão de crédito</h3>
       <span class="pill">Parcelamento</span>
     </a>
     <a class="tile" href="#">
-      <img src="destaque-desconto.png" alt="">
+      <!-- 🖼️ IMAGEM: destaque-desconto.png --><img src="destaque-desconto.png" alt="">
       <h3 class="label">Descontos em<br>compras escalonadas</h3>
       <span class="pill">Desconto</span>
     </a>
@@ -326,120 +456,141 @@
     </div>
   </div>
 
+  <!-- Ofertas do dia: os cards são gerados pela lista OFFERS no <script> (no fim do arquivo) -->
+  <section class="offers" aria-label="Ofertas do dia" data-reveal>
+    <div class="offers-bar">
+      <div class="offers-title">
+        <svg class="timer-icon" viewBox="0 0 40 40" aria-hidden="true">
+          <use href="#i-timer"/>
+          <line class="hand" x1="20" y1="23" x2="20" y2="14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        OFERTAS DO DIA
+      </div>
+      <div class="countdown" aria-live="off">
+        <span>Essa oferta acaba em:</span>
+        <b id="cd-h">00</b><i>:</i><b id="cd-m">00</b><i>:</i><b id="cd-s">00</b>
+      </div>
+    </div>
+    <div class="deal-stage" id="deal-stage"></div>
+    <div class="launch-nav" id="deal-nav" style="padding-inline:0">
+      <button class="prev" aria-label="Anterior">&#8249;</button>
+      <button class="next" aria-label="Próximo">&#8250;</button>
+    </div>
+  </section>
+
   <!-- Banner festas -->
+  <section class="launch" data-reveal>
+    <h2 class="title">Abasteça sua loja<br>para as festas de final de ano</h2>
+  </section>
   <section class="banner" data-reveal>
-    <img src="banner-festas.png" alt="">
-    <h2>Abasteça sua loja<br>para as festa de final de ano</h2>
+    <!-- 🖼️ IMAGEM: banner-festas.png --><img src="banner-festas.png" alt="">
     <a class="btn-glass" href="#">Garantir agora</a>
   </section>
 
   <!-- Lançamentos -->
   <section class="launch" data-reveal>
-    <h2>Lançamentos</h2>
-    <p>Confira as últimas novidades</p>
+    <h2 class="title">Lançamentos</h2>
+    <p class="subtitle">Confira as últimas novidades</p>
   </section>
 
-  <!-- Cada card tem 2 imagens: a normal (-1/-main) e a do hover (.img-alt).
-       Para trocar a imagem do hover, é só mudar o src do <img class="img-alt">.
-       Para adicionar mais produtos, copie um <article> e aumente o --pos dele (o carrossel cuida do resto). -->
+  <!-- Cada card tem 2 imagens: a normal (.img-main) e a do hover (.img-alt). Para mais produtos, copie um <article>. -->
   <section class="stage" aria-label="Lançamentos" data-reveal style="--d:.1s">
     <article class="product" data-pos="-1" style="--pos:-1">
-      <img class="img-main" src="produto-cadeira.png" alt="">
-      <img class="img-alt"  src="produto-cadeira-hover.png" alt="">
+      <!-- 🖼️ IMAGEM: produto-cadeira.png --><img class="img-main" src="produto-cadeira.png" alt="">
+      <!-- 🖼️ IMAGEM: produto-cadeira-hover.png --><img class="img-alt"  src="produto-cadeira-hover.png" alt="">
       <h3>Cadeira Office<br>Erghus’Y</h3>
-      <button class="buy">Comprar</button>
+      <button class="btn buy">Comprar</button>
     </article>
     <article class="product" data-pos="0" style="--pos:0">
-      <img class="img-main" src="produto-tablet.png" alt="">
-      <img class="img-alt"  src="produto-tablet-hover.png" alt="">
+      <!-- 🖼️ IMAGEM: produto-tablet.png --><img class="img-main" src="produto-tablet.png" alt="">
+      <!-- 🖼️ IMAGEM: produto-tablet-hover.png --><img class="img-alt"  src="produto-tablet-hover.png" alt="">
       <h3>Tablet<br>NewPro</h3>
-      <button class="buy">Comprar</button>
+      <button class="btn buy">Comprar</button>
     </article>
     <article class="product" data-pos="1" style="--pos:1">
-      <img class="img-main" src="produto-projetor.png" alt="">
-      <img class="img-alt"  src="produto-projetor-hover.png" alt="">
+      <!-- 🖼️ IMAGEM: produto-projetor.png --><img class="img-main" src="produto-projetor.png" alt="">
+      <!-- 🖼️ IMAGEM: produto-projetor-hover.png --><img class="img-alt"  src="produto-projetor-hover.png" alt="">
       <h3>Projetor Smart<br>Vision 7</h3>
-      <button class="buy">Comprar</button>
+      <button class="btn buy">Comprar</button>
     </article>
   </section>
-  <div class="launch-nav" data-reveal style="--d:.2s">
+  <div class="launch-nav" id="launch-nav" data-reveal style="--d:.2s">
+    <button class="prev" aria-label="Anterior">&#8249;</button>
+    <button class="next" aria-label="Próximo">&#8250;</button>
+  </div>
+
+  <!-- Produtos mais vendidos: os cards são gerados pela lista BEST no <script> (no fim do arquivo) -->
+  <section class="best" aria-label="Produtos mais vendidos" data-reveal>
+    <h2 class="title">Produtos mais vendidos</h2>
+    <p class="subtitle">Confira o que outros clientes estão comprando</p>
+    <div class="best-view"><div class="best-track" id="best-track"></div></div>
+  </section>
+  <div class="launch-nav" id="best-nav">
     <button class="prev" aria-label="Anterior">&#8249;</button>
     <button class="next" aria-label="Próximo">&#8250;</button>
   </div>
 
   <!-- Notificação -->
   <section class="notify" data-reveal>
-    <img class="float a" src="flutuante-fone.png" alt="">
-    <img class="float b" src="flutuante-caixa-som.png" alt="">
-    <img class="float c" src="flutuante-garrafa.png" alt="">
-    <img class="float d" src="flutuante-placa-mae.png" alt="">
-    <img class="float e" src="flutuante-projetor.png" alt="">
-    <h2>Receba notificação<br>das melhores ofertas</h2>
+    <!-- 🖼️ IMAGEM: flutuante-fone.png --><img class="float a" src="flutuante-fone.png" alt="">
+    <!-- 🖼️ IMAGEM: flutuante-caixa-som.png --><img class="float b" src="flutuante-caixa-som.png" alt="">
+    <!-- 🖼️ IMAGEM: flutuante-garrafa.png --><img class="float c" src="flutuante-garrafa.png" alt="">
+    <!-- 🖼️ IMAGEM: flutuante-placa-mae.png --><img class="float d" src="flutuante-placa-mae.png" alt="">
+    <!-- 🖼️ IMAGEM: flutuante-projetor.png --><img class="float e" src="flutuante-projetor.png" alt="">
+    <h2 class="title">Receba notificação<br>das melhores ofertas</h2>
     <p>para a sua revenda ou empresa</p>
     <button class="btn-blue">Inscreva-se</button>
   </section>
 
-  <!-- Vídeos (Reels do Instagram)
-       Para cada card:
-         1) href  = link do reel (ex.: https://www.instagram.com/reel/AbCdEfG/)
-         2) src   = thumbnail (imagem vertical 9:16, ex.: 1080x1920)
-         3) texto = legenda que aparece na parte de baixo (pode apagar o <span class="caption">)
-       Ao clicar, o reel abre num pop-up com o player do Instagram. -->
+  <!-- Reels do Instagram -->
   <section class="launch" data-reveal>
-    <h2>Direto do Instagram</h2>
-    <p>Confira os últimos vídeos</p>
+    <h2 class="title">Direto do Instagram</h2>
+    <p class="subtitle">Confira os últimos vídeos</p>
   </section>
   <section class="reels" aria-label="Vídeos">
     <a class="reel" href="https://www.instagram.com/reel/DdZHVimp9p_/" target="_blank" rel="noopener" data-reveal>
-      <img src="reel-1.jpg" alt="">
-      <span class="play"></span>
+      <!-- 🖼️ IMAGEM: reel-1.jpg --><img src="reel-1.jpg" alt=""><span class="play"></span>
       <span class="caption">Monitor Portátil AnyView Get</span>
     </a>
     <a class="reel" href="https://www.instagram.com/reel/DdmONMLBECJ/" target="_blank" rel="noopener" data-reveal style="--d:.1s">
-      <img src="reel-2.jpg" alt="">
-      <span class="play"></span>
+      <!-- 🖼️ IMAGEM: reel-2.jpg --><img src="reel-2.jpg" alt=""><span class="play"></span>
       <span class="caption">Linha de Cadeiras Office Get</span>
     </a>
     <a class="reel" href="https://www.instagram.com/reel/DfCZq0SKdCm/" target="_blank" rel="noopener" data-reveal style="--d:.2s">
-      <img src="reel-3.jpg" alt="">
-      <span class="play"></span>
+      <!-- 🖼️ IMAGEM: reel-3.jpg --><img src="reel-3.jpg" alt=""><span class="play"></span>
       <span class="caption">Projetor Vision 5 Smart Get</span>
     </a>
     <a class="reel" href="https://www.instagram.com/reel/DgajI1CAOZX/" target="_blank" rel="noopener" data-reveal style="--d:.3s">
-      <img src="reel-4.jpg" alt="">
-      <span class="play"></span>
+      <!-- 🖼️ IMAGEM: reel-4.jpg --><img src="reel-4.jpg" alt=""><span class="play"></span>
       <span class="caption">Linha de Mesas Office Get</span>
     </a>
   </section>
 
-  <!-- Marcas: o grupo está duplicado de propósito para o loop ficar contínuo.
-       Se adicionar uma marca, adicione nos DOIS grupos. -->
+  <!-- Marcas: grupo duplicado de propósito (loop contínuo). Adicione marcas nos DOIS grupos. -->
   <section class="brands" aria-label="Marcas" data-reveal>
     <div class="brands-track">
       <div class="brands-group">
-        <div class="brand"><img src="marca-asus.png" alt="Asus"></div>
-        <div class="brand"><img src="marca-hp.png" alt="HP"></div>
-        <div class="brand"><img src="marca-apc.png" alt="APC"></div>
-        <div class="brand"><img src="marca-epson.png" alt="Epson"></div>
-        <div class="brand"><img src="marca-philco.png" alt="Philco"></div>
+        <div class="brand"><!-- 🖼️ IMAGEM: marca-asus.png --><img src="marca-asus.png" alt="Asus"></div>
+        <div class="brand"><!-- 🖼️ IMAGEM: marca-hp.png --><img src="marca-hp.png" alt="HP"></div>
+        <div class="brand"><!-- 🖼️ IMAGEM: marca-apc.png --><img src="marca-apc.png" alt="APC"></div>
+        <div class="brand"><!-- 🖼️ IMAGEM: marca-epson.png --><img src="marca-epson.png" alt="Epson"></div>
+        <div class="brand"><!-- 🖼️ IMAGEM: marca-philco.png --><img src="marca-philco.png" alt="Philco"></div>
       </div>
       <div class="brands-group" aria-hidden="true">
-        <div class="brand"><img src="marca-asus.png" alt=""></div>
-        <div class="brand"><img src="marca-hp.png" alt=""></div>
-        <div class="brand"><img src="marca-apc.png" alt=""></div>
-        <div class="brand"><img src="marca-epson.png" alt=""></div>
-        <div class="brand"><img src="marca-philco.png" alt=""></div>
+        <div class="brand"><!-- 🖼️ IMAGEM: marca-asus.png --><img src="marca-asus.png" alt=""></div>
+        <div class="brand"><!-- 🖼️ IMAGEM: marca-hp.png --><img src="marca-hp.png" alt=""></div>
+        <div class="brand"><!-- 🖼️ IMAGEM: marca-apc.png --><img src="marca-apc.png" alt=""></div>
+        <div class="brand"><!-- 🖼️ IMAGEM: marca-epson.png --><img src="marca-epson.png" alt=""></div>
+        <div class="brand"><!-- 🖼️ IMAGEM: marca-philco.png --><img src="marca-philco.png" alt=""></div>
       </div>
     </div>
   </section>
 
-  <!-- fechamento -->
   <section class="banner-fechamento" data-reveal>
-    <img src="fechamento.png" alt="">
+    <!-- 🖼️ IMAGEM: fechamento.png --><img src="fechamento.png" alt="">
   </section>
 </main>
 
-<!-- Pop-up do reel -->
 <dialog class="reel-modal" id="reel-modal" aria-label="Vídeo">
   <button class="reel-close" aria-label="Fechar">&times;</button>
   <iframe title="Reel do Instagram" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="lazy"></iframe>
@@ -447,28 +598,84 @@
 </dialog>
 
 <script>
-  // ----- Menus suspensos (categorias e "Revenda ou empresa?") -----
+  /* =====================================================================
+     ✏️ ESPAÇOS PARA EDITAR
+     ===================================================================== */
+
+  // Quando a contagem das ofertas do dia termina.
+  // Opção A (fixo): new Date('2026-12-31T23:59:59')
+  // Opção B (a partir de agora): Date.now() + (horas*3600 + minutos*60 + segundos) * 1000
+  const OFFER_END = Date.now() + (7 * 3600 + 47 * 60 + 23) * 1000;
+
+  // Ofertas do dia (3 caixas visíveis; o do meio é o maior). Para mais ofertas, copie uma linha.
+  // 🖼️ IMAGEM: o campo  img  é o NOME DO ARQUIVO (oferta-1.png ...). Renomeie o arquivo na pasta OU troque o nome aqui.
+  const OFFERS = [
+    { off: '-58% OFF', name: 'Fone de Ouvido Get Buds Lite Branco TWS Bluetooth', old: 'R$ 149,90', price: 'R$ 62,95', inst: 'em até 3x sem juros', img: 'oferta-1.png', link: '#' },
+    { off: '-58% OFF', name: 'Fone de Ouvido Get Buds Lite Branco TWS Bluetooth', old: 'R$ 149,90', price: 'R$ 62,95', inst: 'em até 3x sem juros', img: 'oferta-2.png', link: '#' },
+    { off: '-58% OFF', name: 'Fone de Ouvido Get Buds Lite Branco TWS Bluetooth', old: 'R$ 149,90', price: 'R$ 62,95', inst: 'em até 3x sem juros', img: 'oferta-3.png', link: '#' }
+  ];
+
+  // Produtos mais vendidos (4 por vez no desktop, 2 no celular). Para mais produtos, copie uma linha.
+  // 🖼️ IMAGEM: o campo  img  é o NOME DO ARQUIVO (maisvendido-1.png ...). Renomeie o arquivo na pasta OU troque o nome aqui.
+  const BEST = [
+    { name: 'Fone de Ouvido Get Buds Lite Branco TWS Bluetooth', old: 'R$ 149,90', price: 'R$ 62,95', inst: 'em até 3x sem juros', img: 'maisvendido1.png', link: '#' },
+    { name: 'Fone de Ouvido Get Buds Lite Branco TWS Bluetooth', old: 'R$ 149,90', price: 'R$ 62,95', inst: 'em até 3x sem juros', img: 'maisvendido2.png', link: '#' },
+    { name: 'Fone de Ouvido Get Buds Lite Branco TWS Bluetooth', old: 'R$ 149,90', price: 'R$ 62,95', inst: 'em até 3x sem juros', img: 'maisvendido3.png', link: '#' },
+    { name: 'Fone de Ouvido Get Buds Lite Branco TWS Bluetooth', old: 'R$ 149,90', price: 'R$ 62,95', inst: 'em até 3x sem juros', img: 'maisvendido4.png', link: '#' },
+    { name: 'Fone de Ouvido Get Buds Lite Branco TWS Bluetooth', old: 'R$ 149,90', price: 'R$ 62,95', inst: 'em até 3x sem juros', img: 'maisvendido1.png', link: '#' },
+    { name: 'Fone de Ouvido Get Buds Lite Branco TWS Bluetooth', old: 'R$ 149,90', price: 'R$ 62,95', inst: 'em até 3x sem juros', img: 'maisvendido2.png', link: '#' }
+  ];
+
+  // Carrinho (mostrado ao passar o mouse no ícone). Começa vazio.
+  // Para adicionar um produto: addToCart({ name: 'Nome do produto', img: 'foto.png' })
+  const CART = [];
+
+  /* ===================================================================== */
+
+  // ----- Menus: abrem no hover (CSS). No celular/touch, abrem ao tocar -----
   const dropdowns = document.querySelectorAll('[data-dropdown]');
-  dropdowns.forEach(dd => {
-    const btn = dd.querySelector('button');
-    btn.addEventListener('click', e => {
-      e.stopPropagation();
-      const willOpen = !dd.classList.contains('open');
-      closeAll();
-      dd.classList.toggle('open', willOpen);
-      btn.setAttribute('aria-expanded', willOpen);
-    });
-  });
-  function closeAll() {
-    dropdowns.forEach(d => {
-      d.classList.remove('open');
-      d.querySelector('button').setAttribute('aria-expanded', 'false');
-    });
-  }
+  const touch = matchMedia('(hover: none)').matches;
+  const closeAll = () => dropdowns.forEach(d => d.classList.remove('open'));
+  dropdowns.forEach(dd => dd.querySelector('button, .account, .cart').addEventListener('click', e => {
+    if (!touch) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const willOpen = !dd.classList.contains('open');
+    closeAll();
+    dd.classList.toggle('open', willOpen);
+  }));
   document.addEventListener('click', closeAll);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
 
-  // ----- Carrossel de destaques (card ativo expande) -----
+  // ----- Carrinho -----
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function renderCart() {
+    document.getElementById('cart-count').textContent = CART.length;
+    document.getElementById('cart-menu').innerHTML = CART.length
+      ? '<ul class="cart-list">' + CART.map(p => `<li class="cart-item"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span></li>`).join('') + '</ul>'
+      : '<div class="cart-empty"><strong>Seu carrinho está vazio</strong><p>Navegue pelo site e adicione produtos de sua preferência ao seu carrinho.</p></div>';
+  }
+  function addToCart(p) { CART.push(p); renderCart(); }
+  renderCart();
+
+  // ----- Banner principal: traços e setas criados conforme a quantidade de banners -----
+  const slides = [...document.querySelectorAll('.hero-slide')];
+  const heroDots = document.getElementById('hero-dots');
+  const heroArrows = document.querySelectorAll('.hero .arrow');
+  let heroIdx = 0;
+  heroDots.innerHTML = slides.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('');
+  const heroDotEls = [...heroDots.children];
+  function heroGo(n) {
+    heroIdx = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('on', i === heroIdx));
+    heroDotEls.forEach((d, i) => d.classList.toggle('on', i === heroIdx));
+  }
+  heroDotEls.forEach((d, i) => d.addEventListener('click', () => heroGo(i)));
+  document.querySelector('.hero .arrow.prev').addEventListener('click', () => heroGo(heroIdx - 1));
+  document.querySelector('.hero .arrow.next').addEventListener('click', () => heroGo(heroIdx + 1));
+  heroArrows.forEach(a => { a.hidden = slides.length < 2; });   // com 1 banner só, as setas somem
+
+  // ----- Carrossel de destaques -----
   const tiles = [...document.querySelectorAll('.highlights .tile')];
   const hlDots = [...document.querySelectorAll('.hl-dots i')];
   let current = 0;
@@ -483,55 +690,107 @@
     if (!t.classList.contains('is-active')) { e.preventDefault(); goTo(i); }
   }));
 
-  // ----- Lançamentos: o card do meio é sempre o destaque -----
-  const products = [...document.querySelectorAll('.stage .product')];
-  let center = Math.floor(products.length / 2);   // começa pelo card do meio
-  function layout() {
-    const n = products.length;
-    products.forEach((p, i) => {
-      let pos = ((i - center) % n + n) % n;
-      if (pos > n / 2) pos -= n;
-      p.style.setProperty('--pos', pos);
-      p.dataset.pos = pos;
-      if (Math.abs(pos) > 1) p.setAttribute('data-hidden', ''); else p.removeAttribute('data-hidden');
-    });
-  }
-  const shift = d => { center = (center + d + products.length) % products.length; layout(); };
-  document.querySelector('.launch-nav .prev').addEventListener('click', () => shift(-1));
-  document.querySelector('.launch-nav .next').addEventListener('click', () => shift(1));
-  products.forEach((p, i) => p.addEventListener('click', () => {
-    if (+p.dataset.pos !== 0) { center = i; layout(); }   // clicar num card lateral o traz para o meio
-  }));
-  layout();
+  // ----- Ofertas do dia: cards -----
+  document.getElementById('deal-stage').innerHTML = OFFERS.map(o => `
+    <article class="deal">
+      <div class="deal-off">${o.off}</div>
+      <div class="deal-body">
+        <img class="deal-img" src="${o.img}" alt="">
+        <div class="deal-info">
+          <p class="deal-name">${o.name}</p>
+          <span class="old">${o.old}</span>
+          <strong class="price">${o.price}</strong>
+          <span class="inst">${o.inst}</span>
+          <button class="btn white" onclick="location.href='${o.link}'">Comprar</button>
+        </div>
+      </div>
+    </article>`).join('');
 
-  // ----- Animação ao rolar: elementos [data-reveal] aparecem suavemente -----
+  // ----- Carrossel com card do meio em destaque (ofertas e lançamentos) -----
+  function centerCarousel(itemSel, navSel) {
+    const items = [...document.querySelectorAll(itemSel)];
+    let center = Math.floor(items.length / 2);
+    const layout = () => {
+      const n = items.length;
+      items.forEach((p, i) => {
+        let pos = ((i - center) % n + n) % n;
+        if (pos > n / 2) pos -= n;
+        p.style.setProperty('--pos', pos);
+        p.dataset.pos = pos;
+        if (Math.abs(pos) > 1) p.setAttribute('data-hidden', ''); else p.removeAttribute('data-hidden');
+      });
+    };
+    const shift = d => { center = (center + d + items.length) % items.length; layout(); };
+    document.querySelector(navSel + ' .prev').addEventListener('click', () => shift(-1));
+    document.querySelector(navSel + ' .next').addEventListener('click', () => shift(1));
+    items.forEach((p, i) => p.addEventListener('click', () => { if (+p.dataset.pos !== 0) { center = i; layout(); } }));
+    layout();
+  }
+  centerCarousel('#deal-stage .deal', '#deal-nav');
+  centerCarousel('.stage .product', '#launch-nav');
+
+  // ----- Contagem regressiva das ofertas -----
+  const cd = { h: document.getElementById('cd-h'), m: document.getElementById('cd-m'), s: document.getElementById('cd-s') };
+  function tickCountdown() {
+    const left = Math.max(0, Math.floor((new Date(OFFER_END) - Date.now()) / 1000));
+    cd.h.textContent = String(Math.floor(left / 3600)).padStart(2, '0');
+    cd.m.textContent = String(Math.floor(left % 3600 / 60)).padStart(2, '0');
+    cd.s.textContent = String(left % 60).padStart(2, '0');
+  }
+  tickCountdown(); setInterval(tickCountdown, 1000);
+
+  // ----- Mais vendidos: carrossel que anda a cada clique -----
+  const bestTrack = document.getElementById('best-track');
+  bestTrack.innerHTML = BEST.map(p => `
+    <article class="best-card">
+      <div class="best-img"><img src="${p.img}" alt=""></div>
+      <p class="best-name">${p.name}</p>
+      <div class="best-row">
+        <div><span class="old">${p.old}</span><br><strong class="price">${p.price}</strong><br><span class="inst">${p.inst}</span></div>
+        <button class="btn white" onclick="location.href='${p.link}'">Comprar</button>
+      </div>
+    </article>`).join('');
+  let bestIdx = 0;
+  function bestLayout() {
+    const section = document.querySelector('.best');
+    const per = +getComputedStyle(section).getPropertyValue('--per') || 4;
+    const max = Math.max(0, BEST.length - per);
+    bestIdx = Math.min(bestIdx, max);
+    const card = bestTrack.firstElementChild;
+    const gap = parseFloat(getComputedStyle(bestTrack).columnGap) || 0;
+    bestTrack.style.transform = `translateX(${-bestIdx * (card.getBoundingClientRect().width + gap)}px)`;
+    return max;
+  }
+  document.querySelector('#best-nav .prev').addEventListener('click', () => { const m = bestLayout(); bestIdx = bestIdx <= 0 ? m : bestIdx - 1; bestLayout(); });
+  document.querySelector('#best-nav .next').addEventListener('click', () => { const m = bestLayout(); bestIdx = bestIdx >= m ? 0 : bestIdx + 1; bestLayout(); });
+  addEventListener('resize', bestLayout);
+  bestLayout();
+
+  // ----- Animação ao rolar -----
   const reveals = document.querySelectorAll('[data-reveal]');
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(en => {
-        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-      });
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     reveals.forEach(el => io.observe(el));
   } else {
     reveals.forEach(el => el.classList.add('in'));
   }
 
-  // ----- Reels: clique abre o player do Instagram num pop-up -----
+  // ----- Reels -----
   const modal = document.getElementById('reel-modal');
   const frame = modal.querySelector('iframe');
   const openLink = modal.querySelector('.reel-open');
   document.querySelectorAll('.reel').forEach(a => a.addEventListener('click', e => {
-    if (e.metaKey || e.ctrlKey || typeof modal.showModal !== 'function') return; // abre em nova aba
+    if (e.metaKey || e.ctrlKey || typeof modal.showModal !== 'function') return;
     e.preventDefault();
-    const base = a.href.split('?')[0].replace(/\/?$/, '/');
-    frame.src = base + 'embed';
+    frame.src = a.href.split('?')[0].replace(/\/?$/, '/') + 'embed';
     openLink.href = a.href;
     modal.showModal();
   }));
   modal.querySelector('.reel-close').addEventListener('click', () => modal.close());
   modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
-  modal.addEventListener('close', () => { frame.src = 'about:blank'; });   // para o vídeo ao fechar
+  modal.addEventListener('close', () => { frame.src = 'about:blank'; });
 </script>
 </body>
 </html>
